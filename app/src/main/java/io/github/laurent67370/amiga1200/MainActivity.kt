@@ -68,6 +68,8 @@ class MainActivity : Activity() {
             presets = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             c.addView(presets)
             c.addView(note("Un geste règle la machine ; les détails restent modifiables plus bas."))
+            c.addView(row(button("🖥️ Mon AROS") { monAros() }))
+            c.addView(note("Un Amiga 1200 complet sous AROS, libre et personnalisé, sur son propre disque dur : téléchargé une fois (environ 63 Mo), il démarre ensuite d'un toucher, sans toucher à vos disques ni à vos réglages."))
         }
 
         // Bibliothèque
@@ -486,6 +488,47 @@ class MainActivity : Activity() {
         if (!whdKickstart()) return
         Library.touch(this, it.uri)
         startActivity(Intent(this, EmuActivity::class.java).putExtra(EmuActivity.EXTRA_HDF_URI, it.uri).putExtra(EmuActivity.EXTRA_HDF_NAME, it.name))
+    }
+
+    // ---------- Mon AROS ----------
+    /** Mon AROS : vérifie la dernière version publiée, télécharge la première fois (ou sur demande), puis démarre */
+    private fun monAros() {
+        val wait = AlertDialog.Builder(this).setTitle("🖥️ Mon AROS").setMessage("Recherche de la dernière version…").setCancelable(false).show()
+        Thread {
+            val info = MonAros.remote()
+            val have = MonAros.installed(this)
+            runOnUiThread {
+                wait.dismiss()
+                when {
+                    have.isEmpty() && info == null -> toast("Mon AROS est introuvable : vérifiez la connexion à Internet.")
+                    have.isEmpty() -> AlertDialog.Builder(this).setTitle("🖥️ Mon AROS")
+                        .setMessage("Télécharger Mon AROS (AROS ${info!!.version}, environ ${info.mo} Mo) ?\n\nUn Amiga 1200 sous AROS, le système libre compatible AmigaOS : message d'accueil, invite MonAROS> et tiroir Perso pour vos programmes. Il démarre dans la Shell : le Workbench graphique d'AROS plante dans cette version (commande WANDERER:Wanderer pour l'essayer). Vos disques et vos réglages ne changent pas.")
+                        .setPositiveButton("Télécharger") { _, _ -> monArosDownload(info) }
+                        .setNegativeButton("Annuler", null).show()
+                    info != null && info.version != have -> AlertDialog.Builder(this).setTitle("🖥️ Mon AROS")
+                        .setMessage("Une nouvelle version est publiée : AROS ${info.version} (la vôtre : $have).\n\nLa mise à jour remplace le disque de Mon AROS, avec les fichiers que vous y avez mis.")
+                        .setPositiveButton("Mettre à jour") { _, _ -> monArosDownload(info) }
+                        .setNegativeButton("Garder la mienne") { _, _ -> monArosStart() }.show()
+                    else -> monArosStart()
+                }
+            }
+        }.start()
+    }
+
+    private fun monArosDownload(info: MonAros.Info) {
+        val dlg = AlertDialog.Builder(this).setTitle("🖥️ Mon AROS").setMessage("Téléchargement…").setCancelable(false).show()
+        Thread {
+            val ok = MonAros.download(this, info) { p -> runOnUiThread { dlg.setMessage("Téléchargement : $p %") } }
+            runOnUiThread {
+                dlg.dismiss()
+                if (ok) monArosStart() else toast("Téléchargement de Mon AROS interrompu : réessayez (connexion à Internet, place libre).")
+            }
+        }.start()
+    }
+
+    private fun monArosStart() {
+        toast("Mon AROS démarre : A1200 avec 68030 et 8 Mo de Fast")
+        relaunchHdf(MonAros.URI, MonAros.NAME)
     }
 
     /** Préréglage « d'origine » : mémoire et processeur du modèle */

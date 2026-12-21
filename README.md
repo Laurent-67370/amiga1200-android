@@ -90,6 +90,14 @@ les réglages, la Bibliothèque et les sauvegardes.
   *Importer…* sur l'autre appareil. Les jeux et disques n'y sont pas (ils sont lus sur place) : ajoutés à la
   Bibliothèque de l'autre appareil, ils sont retrouvés par leur nom. Le fichier contient vos Kickstart : gardez-le pour vous.
 
+### Mon AROS
+
+Le bouton **🖥️ Mon AROS** (carte Préréglages) démarre un Amiga 1200 complet sous AROS, le système libre compatible AmigaOS, personnalisé comme dans la version web : message d'accueil, invite `MonAROS>`, thème « AmigaOS3.x » et tiroir `MonAROS:Perso`.
+
+- La première fois, son disque dur et son Kickstart AROS assorti sont téléchargés depuis le site (environ 63 Mo, 200 Mo une fois installés). Ensuite il démarre d'un toucher, avec vos fichiers. Quand une nouvelle version est publiée, l'application propose la mise à jour ou de garder la vôtre.
+- Machine de Mon AROS : A1200, 68030 et 8 Mo de Fast. Vos disques, vos Kickstart et vos réglages ne changent pas. Le volume `SHARED:` sert à échanger des fichiers avec Android.
+- Il démarre dans la Shell : le Workbench graphique d'AROS (Wanderer) plante dans les versions nocturnes 68k actuelles. La commande `WANDERER:Wanderer` permet de l'essayer.
+
 ### Commandes
 - **Écran tactile en souris** : glisser déplace le pointeur, toucher fait un clic gauche, toucher à deux doigts un
   clic droit, appui long puis glisser déplace une fenêtre. Boutons G/D à l'écran en option.
