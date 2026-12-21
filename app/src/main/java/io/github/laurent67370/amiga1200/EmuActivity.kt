@@ -170,6 +170,9 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
             // Jeu WHDLoad dans une archive autre que .lha (dossier zippé, .lzx…) : le cœur la lance comme une .lha
             Native.setOption("amiberry_whdload_archive", if (whdName.substringAfterLast('.').lowercase() in setOf("zip", "7z", "lzx")) "enabled" else "disabled")
             Disks.link(this, uri, Disks.safe(whdName)) ?: run { fail("le jeu $whdName est illisible, choisissez-le à nouveau"); return }
+        } ?: hdfUri?.takeIf { it == MonAros.URI }?.let {
+            // Mon AROS : son disque et son Kickstart, téléchargés depuis l'écran d'accueil
+            MonAros.config(this, s) ?: run { fail("Mon AROS n'est pas installé : touchez « Mon AROS » sur l'écran d'accueil"); return }
         } ?: hdfUri?.let { uri ->
             Native.log("WHDLoad sur disque dur : $hdfName")
             val hd = Disks.link(this, uri, "dh0-" + hdfName) ?: run { fail("le disque $hdfName est illisible, ajoutez-le à nouveau"); return }
