@@ -527,7 +527,7 @@ class MainActivity : Activity() {
     }
 
     private fun monArosStart() {
-        toast("Mon AROS démarre : A1200 avec 68030 et 8 Mo de Fast")
+        toast("Mon AROS démarre : écran gris une vingtaine de secondes, le temps de charger AROS, puis la Shell")
         relaunchHdf(MonAros.URI, MonAros.NAME)
     }
 

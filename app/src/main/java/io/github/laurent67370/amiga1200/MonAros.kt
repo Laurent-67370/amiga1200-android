@@ -82,6 +82,9 @@ object MonAros {
             "nr_floppies=2", "floppy1type=0",
             "fastmem_size=8",
             "cpu_model=68030", "fpu_model=68882", "cpu_24bit_addressing=false", "cpu_multiplier=8",
+            // Vitesse maximale, comme le profil du disque dans la version web : à la vitesse d'un vrai 68030, AROS met
+            // près d'une minute à charger son système (écran gris vide en attendant)
+            "cpu_speed=max", "cpu_cycle_exact=false", "cpu_memory_cycle_exact=false",
             "cycle_exact=false", "cpu_compatible=false",
             "ntsc=${s.ntsc}", "gfx_resolution=hires",
             "hardfile2=rw,DH0:${hd.path},0,0,0,512,0,,uae0"
