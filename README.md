@@ -127,7 +127,8 @@ Le bouton **🖥️ Mon AROS** (carte Préréglages) démarre un Amiga 1200 comp
 
 ### Pendant la partie
 - **Barre rapide** (s'estompe d'elle-même) : ⌨ clavier, 🖱/🕹 souris ou manette tactile, ⏸ pause, ⤓ sauvegarde et
-  ⤒ reprise rapides, ⏏ quitter le jeu, ☰ menu rangé par thèmes (Commandes, Écran, Avancé).
+  ⤒ reprise rapides, ⏏ quitter le jeu, ☰ menu rangé par thèmes (Commandes, Écran, Avancé). **Masquer** cache la barre pour de bon (toucher
+  l'écran ne la rallume plus) ; un petit rond discret en haut à droite la rappelle.
 - **Quatre emplacements de sauvegarde d'état** par machine, avec la miniature de l'écran et la date.
 - **Reprendre où j'en étais** : à l'extinction, l'Amiga est gardé tel quel ; l'accueil propose de le reprendre (même
   machine, mêmes disques, une seule fois).
