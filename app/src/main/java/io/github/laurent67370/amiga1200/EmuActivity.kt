@@ -49,6 +49,9 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
     private lateinit var pauseBtn: TextView
     /** Barre rapide estompée après quelques secondes sans toucher l'écran */
     private val dimBar = Runnable { bar.animate().alpha(0.3f).setDuration(400).start() }
+    /** Barre masquée (bouton « Masquer ») : seul un petit rond discret en haut à droite reste, il la rappelle */
+    private var barHidden = false
+    private lateinit var barHandle: View
     /** Lecteur (0 = DF0:, 1 = DF1:) du prochain document choisi */
     private var diskDrive = 0
     /** Lecteurs de disquettes branchés à l'allumage (DF2: et DF3: seulement s'ils avaient une disquette) */
@@ -136,8 +139,18 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
             // Quitter le jeu ou la démo (touche de sortie de WHDLoad) ; appui long : choisir la touche
             addView(barButton("⏏") { quitGame() }.apply { setOnLongClickListener { chooseQuitKey(); true } })
             addView(menuBtn)
+            addView(barButton("Masquer") { hideBar(true) }.apply { textSize = 14f })
         }
         root.addView(bar, FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
+        barHandle = View(this).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(Color.argb(90, 0, 0, 0)); setStroke(dp(1), Color.argb(110, 255, 255, 255))
+            }
+            alpha = 0.5f; visibility = View.GONE
+            contentDescription = "Afficher la barre"
+            setOnClickListener { hideBar(false) }
+        }
+        root.addView(barHandle, FrameLayout.LayoutParams(dp(28), dp(28), Gravity.TOP or Gravity.END).apply { topMargin = dp(6); rightMargin = dp(6) })
         root.tag = menuBtn
         ui.postDelayed(dimBar, 5000)
 
@@ -418,7 +431,7 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
         val wasPaused = paused
         setPaused(true)
         p.editing = true
-        bar.visibility = View.GONE
+        bar.visibility = View.GONE; barHandle.visibility = View.GONE
         fun tool(t: String, f: () -> Unit) = TextView(this).apply {
             text = t; textSize = 15f; setTextColor(Color.WHITE)
             background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(16).toFloat(); setColor(Color.argb(200, 52, 56, 68)) }
@@ -433,7 +446,8 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
             p.editing = false
             p.onSelect = {}
             padBar?.let { root.removeView(it) }; padBar = null
-            bar.visibility = View.VISIBLE
+            bar.visibility = if (barHidden) View.GONE else View.VISIBLE
+            barHandle.visibility = if (barHidden) View.VISIBLE else View.GONE
             setPaused(wasPaused)
         }
         fun resize(f: Float) { p.selected?.let { it.size = (it.size * f).coerceIn(0.5f, 2.2f); p.invalidate() } ?: toastShort("Choisissez d'abord un bouton") }
@@ -498,9 +512,20 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
             .setPositiveButton("Compris", null).show()
     }
 
-    /** Toucher l'écran rallume la barre rapide */
+    /** Masquer : la barre disparaît, toucher l'écran ne la rallume plus ; le petit rond en haut à droite la rappelle */
+    private fun hideBar(on: Boolean) {
+        barHidden = on
+        ui.removeCallbacks(dimBar)
+        bar.animate().cancel(); bar.alpha = 1f
+        bar.visibility = if (on) View.GONE else View.VISIBLE
+        barHandle.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) toastShort("Barre masquée : touchez le petit rond en haut à droite pour la rappeler")
+        else ui.postDelayed(dimBar, 5000)
+    }
+
+    /** Toucher l'écran rallume la barre rapide (sauf si elle est masquée) */
     override fun dispatchTouchEvent(e: MotionEvent): Boolean {
-        if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+        if (e.actionMasked == MotionEvent.ACTION_DOWN && !barHidden) {
             ui.removeCallbacks(dimBar)
             bar.animate().cancel(); bar.alpha = 1f
             ui.postDelayed(dimBar, 5000)
@@ -828,7 +853,7 @@ class EmuActivity : Activity(), SurfaceHolder.Callback {
         val down = e.action == KeyEvent.ACTION_DOWN
         // Retour, ou F12 comme dans la version web : le menu
         if (e.keyCode == KeyEvent.KEYCODE_BACK || e.keyCode == KeyEvent.KEYCODE_F12) {
-            if (!down) menu(root.tag as View)
+            if (!down) { if (barHidden) hideBar(false); menu(root.tag as View) }
             return true
         }
         if (e.keyCode == KeyEvent.KEYCODE_VOLUME_UP || e.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || e.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE)
